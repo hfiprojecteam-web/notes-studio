@@ -32,6 +32,7 @@ Strumento personale di Cipriano per Substack Notes, nato studiando WriteStack. U
 
 - Pubblicazione programmata dal timer dell'app.
 - Programmazione nativa di Substack (costruita leggendo il codice pubblico del sito, spenta di default).
+- Strumenti MCP `schedule_notes` e `unschedule_note`: provati con un'API simulata, mai contro il vero Worker. Programmano solo bozze già approvate nell'app (controllo lato server), negli slot liberi delle Impostazioni.
 - Note con più paragrafi, link o immagini.
 - Tutte le funzioni che chiamano Claude: mai eseguite con una chiave reale.
 - Avviso di cookie scaduto; invio degli avvisi verso ntfy o Make.

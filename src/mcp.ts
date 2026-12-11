@@ -1,5 +1,6 @@
 // A small Model Context Protocol server (Streamable HTTP, stateless) so that Claude or another assistant can read
-// Notes Studio and leave drafts in it. It can never schedule, publish, reply or contact anyone.
+// Notes Studio and leave drafts in it. It can schedule only Notes the writer has already approved (the app enforces
+// that), and it can take them back out of the queue. It can never publish, reply or contact anyone.
 
 type Api = (path: string, init?: { method?: string; body?: unknown }) => Promise<any>;
 
@@ -29,7 +30,7 @@ const TOOLS: Tool[] = [
         handle: s.handle, language: s.language, timezone: s.timezone, daily_slots: s.slots,
         drafts: count("draft"), scheduled: count("scheduled"), waiting_for_approval: notes.filter((n: any) => !n.reviewed).length,
         voice: { about: p.about, audience: p.audience, topics: p.topics, tones: p.tones, structure: p.structure, length: p.length, emoji: p.emoji, hashtags: p.hashtags, person: p.person, address: p.address, use_words: p.use_words, avoid_words: p.avoid_words, closing: p.cta, portrait: p.portrait, writing_samples: p.samples.length },
-        rules: "Drafts you create wait for the writer's approval in the app. You cannot schedule, publish, reply or contact anyone.",
+        rules: "Drafts you create wait for the writer's approval in the app. You can schedule only Notes the writer has already approved, with schedule_notes, and withdraw them with unschedule_note. You cannot approve, publish, reply or contact anyone.",
       };
     },
   },
@@ -87,7 +88,7 @@ const TOOLS: Tool[] = [
     inputSchema: obj({ body: { type: "string", description: "The full text of the Note." } }, ["body"]),
     run: async (a, api) => {
       const r = await api("/notes/from-chat", { method: "POST", body: { body: a.body } });
-      return { saved: true, id: r.id, next: "The writer approves it in Notes Studio, then schedules it." };
+      return { saved: true, id: r.id, next: "The writer approves it in Notes Studio. Once approved, schedule_notes can queue it." };
     },
   },
   {
@@ -97,6 +98,37 @@ const TOOLS: Tool[] = [
     run: async (a, api) => {
       await api(`/notes/${a.id}/from-chat`, { method: "PUT", body: { body: a.body } });
       return { updated: true, id: a.id };
+    },
+  },
+  {
+    name: "schedule_notes",
+    description: "Queues drafts in the writer's next free time slots (set in the app's Settings; you cannot choose the time). Only drafts the writer has already approved in the app can be scheduled: any other id is skipped and reported. Pass the explicit ids; there is no schedule-everything option. Call it only when the writer asked you to schedule those Notes.",
+    inputSchema: obj({ ids: { type: "array", items: { type: "integer" }, minItems: 1, description: "Ids of the drafts to schedule, from list_notes." } }, ["ids"]),
+    run: async (a, api) => {
+      const ids: number[] = Array.isArray(a.ids) ? a.ids.filter((n: unknown) => Number.isInteger(n)) : [];
+      if (!ids.length) throw new Error("Pass at least one draft id.");
+      await api("/notes/schedule", { method: "POST", body: { ids } });
+      const notes: any[] = await api("/notes");
+      const result = ids.map((id) => {
+        const n = notes.find((x: any) => x.id === id);
+        if (!n) return { id, scheduled: false, reason: "No Note with this id." };
+        if (n.status === "scheduled") return { id, scheduled: true, scheduled_at: n.scheduled_at ? new Date(n.scheduled_at).toISOString() : null };
+        return { id, scheduled: false, reason: n.status === "draft" ? "Still waiting for the writer's approval in the app." : `It is already ${n.status}.` };
+      });
+      return { results: result };
+    },
+  },
+  {
+    name: "unschedule_note",
+    description: "Takes one scheduled Note out of the queue and back to draft. It does not delete or change the text. Use it only when the writer asked you to withdraw that Note.",
+    inputSchema: obj({ id: { type: "integer" } }, ["id"]),
+    run: async (a, api) => {
+      const notes: any[] = await api("/notes");
+      const n = notes.find((x: any) => x.id === a.id);
+      if (!n) throw new Error("No Note with this id.");
+      if (n.status !== "scheduled") throw new Error(`This Note is ${n.status}, not scheduled.`);
+      await api(`/notes/${a.id}`, { method: "PUT", body: { scheduled_at: null } });
+      return { unscheduled: true, id: a.id, status: "draft" };
     },
   },
   {
@@ -130,7 +162,7 @@ export async function handleMcp(req: Request, api: Api): Promise<Response> {
           protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0],
           capabilities: { tools: {} },
           serverInfo: { name: "notes-studio", version: "1.0.0" },
-          instructions: "Notes Studio is one writer's private workspace for Substack Notes. Call get_overview first and follow the voice profile. You help the writer think and write; the writer approves, schedules and publishes inside the app.",
+          instructions: "Notes Studio is one writer's private workspace for Substack Notes. Call get_overview first and follow the voice profile. You help the writer think and write. The writer approves Notes inside the app; you may queue approved Notes with schedule_notes when asked, and withdraw them with unschedule_note. Publishing happens in the app.",
         });
       case "ping":
         return reply({});

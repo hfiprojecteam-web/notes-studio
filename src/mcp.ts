@@ -30,7 +30,7 @@ const TOOLS: Tool[] = [
         handle: s.handle, language: s.language, timezone: s.timezone, daily_slots: s.slots,
         drafts: count("draft"), scheduled: count("scheduled"), waiting_for_approval: notes.filter((n: any) => !n.reviewed).length,
         voice: { about: p.about, audience: p.audience, topics: p.topics, tones: p.tones, structure: p.structure, length: p.length, emoji: p.emoji, hashtags: p.hashtags, person: p.person, address: p.address, use_words: p.use_words, avoid_words: p.avoid_words, closing: p.cta, portrait: p.portrait, writing_samples: p.samples.length },
-        rules: "Drafts you create wait for the writer's approval in the app. You can schedule only Notes the writer has already approved, with schedule_notes, and withdraw them with unschedule_note. You cannot approve, publish, reply or contact anyone.",
+        rules: "Drafts you create wait for the writer's approval in the app. You can schedule only Notes the writer has already approved, with schedule_notes (next free slots) or schedule_note_at (exact times the writer gave you), and withdraw them with unschedule_note. You cannot approve, publish, reply or contact anyone.",
       };
     },
   },
@@ -119,6 +119,48 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: "schedule_note_at",
+    description: "Schedules approved drafts at exact times the writer gave you (the app's own date-and-time scheduling, not the daily slots). Each item is a draft id and an ISO 8601 time that includes its UTC offset, for example 2026-12-11T19:50:00+01:00. Only drafts the writer has already approved in the app can be scheduled, and the time must be in the future and not already taken by another scheduled Note: anything else is skipped and reported. Call it only when the writer asked you to schedule those Notes at those times.",
+    inputSchema: obj({
+      items: {
+        type: "array", minItems: 1, maxItems: 40,
+        items: { type: "object", properties: { id: { type: "integer" }, at: { type: "string", description: "ISO 8601 with offset, e.g. 2026-12-11T19:50:00+01:00 or ...Z." } }, required: ["id", "at"], additionalProperties: false },
+      },
+    }, ["items"]),
+    run: async (a, api) => {
+      const items: { id: number; at: string }[] = Array.isArray(a.items) ? a.items : [];
+      if (!items.length) throw new Error("Pass at least one item.");
+      const notes: any[] = await api("/notes");
+      const taken = new Set<number>(notes.filter((n) => n.status === "scheduled" && n.scheduled_at).map((n) => Math.floor(n.scheduled_at / 60_000)));
+      const now = Date.now();
+      const results: Record<string, unknown>[] = [];
+      for (const it of items) {
+        const skip = (reason: string) => results.push({ id: it.id, scheduled: false, reason });
+        const n = notes.find((x) => x.id === it.id);
+        if (!n) { skip("No Note with this id."); continue; }
+        if (n.status !== "draft" && n.status !== "scheduled") { skip(`It is already ${n.status}.`); continue; }
+        if (!n.reviewed) { skip("Still waiting for the writer's approval in the app."); continue; }
+        if (typeof it.at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(it.at)) { skip("Time must be ISO 8601 with a UTC offset, e.g. 2026-12-11T19:50:00+01:00."); continue; }
+        const ms = Date.parse(it.at);
+        if (!Number.isFinite(ms)) { skip("Not a valid date."); continue; }
+        if (ms <= now + 60_000) { skip("That time has already passed or is less than a minute away. Ask the writer for another."); continue; }
+        const minute = Math.floor(ms / 60_000);
+        const mine = n.status === "scheduled" && n.scheduled_at ? Math.floor(n.scheduled_at / 60_000) : null;
+        if (taken.has(minute) && minute !== mine) { skip("Another Note is already scheduled at that time."); continue; }
+        try {
+          await api(`/notes/${it.id}`, { method: "PUT", body: { scheduled_at: minute * 60_000 } });
+        } catch (e) {
+          skip(e instanceof Error ? e.message : String(e));
+          continue;
+        }
+        if (mine !== null) taken.delete(mine);
+        taken.add(minute);
+        results.push({ id: it.id, scheduled: true, scheduled_at: new Date(minute * 60_000).toISOString() });
+      }
+      return { results };
+    },
+  },
+  {
     name: "unschedule_note",
     description: "Takes one scheduled Note out of the queue and back to draft. It does not delete or change the text. Use it only when the writer asked you to withdraw that Note.",
     inputSchema: obj({ id: { type: "integer" } }, ["id"]),
@@ -162,7 +204,7 @@ export async function handleMcp(req: Request, api: Api): Promise<Response> {
           protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0],
           capabilities: { tools: {} },
           serverInfo: { name: "notes-studio", version: "1.0.0" },
-          instructions: "Notes Studio is one writer's private workspace for Substack Notes. Call get_overview first and follow the voice profile. You help the writer think and write. The writer approves Notes inside the app; you may queue approved Notes with schedule_notes when asked, and withdraw them with unschedule_note. Publishing happens in the app.",
+          instructions: "Notes Studio is one writer's private workspace for Substack Notes. Call get_overview first and follow the voice profile. You help the writer think and write. The writer approves Notes inside the app; you may queue approved Notes with schedule_notes (next free slots) or schedule_note_at (exact times the writer gave you) when asked, and withdraw them with unschedule_note. Publishing happens in the app.",
         });
       case "ping":
         return reply({});

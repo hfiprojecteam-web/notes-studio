@@ -63,3 +63,4 @@ Strumento personale di Cipriano per Substack Notes, nato studiando WriteStack. U
 - Ricerca sul compratore tipo (vedi `docs/prompt-ricerca-buyer-persona.md`).
 - Funzione per articoli lunghi o altri tipi di contenuto: da decidere dopo la ricerca.
 - Passaggio da strumento personale a prodotto: richiederebbe account, accesso OAuth, niente cookie sul server.
+- Connettore MCP: `schedule_note_at` programma bozze già approvate a un orario esatto (ISO 8601 con fuso), riusando `PUT /api/notes/:id`. Non aggira l'approvazione nell'app. Non ancora distribuito sul Worker.

@@ -342,6 +342,12 @@ app.post("/api/notes/schedule", async (c) => {
   return c.json({ ok: true, scheduled: drafts.length });
 });
 
+/** The writer takes every draft that was born in chat exactly as it is. One click in the app, never reachable from the connector. */
+app.post("/api/notes/approve-chat", async (c) => {
+  const r = await c.env.DB.prepare("UPDATE notes SET reviewed = 1 WHERE status = 'draft' AND reviewed = 0 AND source = 'chat'").run();
+  return c.json({ ok: true, approved: r.meta?.changes ?? 0 });
+});
+
 /** Sends every scheduled note back to drafts. */
 app.post("/api/notes/unschedule", async (c) => {
   const ids = (await c.env.DB.prepare("SELECT id FROM notes WHERE status = 'scheduled'").all<{ id: number }>()).results.map((r) => r.id);

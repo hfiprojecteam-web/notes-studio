@@ -573,5 +573,8 @@
  "La tua ultima Note": "Your latest Note",
  "Tentativi di accesso falliti": "Failed sign-in attempts",
  "Cinque password errate di fila: l'accesso è rimasto chiuso per 15 minuti.": "Five wrong passwords in a row: sign-in stayed closed for 15 minutes.",
- "Troppi tentativi: riprova tra # minuti": "Too many attempts: try again in # minute ||| Too many attempts: try again in # minutes"
+ "Troppi tentativi: riprova tra # minuti": "Too many attempts: try again in # minute ||| Too many attempts: try again in # minutes",
+ "Approva tutte": "Approve all",
+ "Approvare così come sono tutte le bozze nate in chat?": "Approve all drafts that came from chat, exactly as they are?",
+ "Bozze approvate: ora puoi programmarle": "Drafts approved: you can now schedule them"
 }

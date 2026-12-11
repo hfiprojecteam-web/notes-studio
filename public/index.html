@@ -534,7 +534,7 @@ views.studio = async (v) => {
             <button class="ghost" id="addWhen">${icon("studio")}Scegli data e ora</button><button class="btn" id="addQueue">${icon("clock")}Prossimo slot</button></div>
         </div>
         ${stuck.length ? `<div class="sec"><h2>Da controllare</h2><span class="n mono">${stuck.length}</span></div><div>${stuck.map(draftHtml).join("")}</div>` : ""}
-        <div class="sec"><h2>Bozze</h2><span class="n mono">${drafts.length}</span><span class="grow"></span>${drafts.length ? `<button class="quiet" id="schedAll">${icon("clock")}Programma tutte</button>` : ""}</div>
+        <div class="sec"><h2>Bozze</h2><span class="n mono">${drafts.length}</span><span class="grow"></span>${drafts.some((n) => !n.reviewed && n.source === "chat") ? `<button class="quiet" id="apprAll">${icon("check")}Approva tutte</button>` : ""}${drafts.length ? `<button class="quiet" id="schedAll">${icon("clock")}Programma tutte</button>` : ""}</div>
         <div class="dropzone" id="draftZone">${drafts.map(draftHtml).join("") || empty("Nessuna bozza", "Scrivi qui sopra. Trascinando qui una Note programmata, torna bozza.")}</div>
         ${pub.length ? `<div class="sec"><h2>Pubblicate da qui</h2><span class="n mono">${pub.length}</span></div><div class="list">${pub.slice(0, 12).map((n, i) => `<div class="item" style="--i:${i}"><div class="body clamp">${esc(n.body)}</div><div class="meta" style="margin-top:5px">${F(n.published_at)}</div></div>`).join("")}</div>` : ""}
       </section>
@@ -565,6 +565,7 @@ views.studio = async (v) => {
     const r = await api("/notes", "POST", { body: text });
     try { await api(`/notes/${r.ids[0]}/publish`, "POST"); toast("Pubblicata su Substack"); } finally { render(); }
   });
+  if ($("#apprAll")) $("#apprAll").onclick = (e) => act(e.currentTarget, async () => { if (!confirm("Approvare così come sono tutte le bozze nate in chat?")) return; await api("/notes/approve-chat", "POST"); toast("Bozze approvate: ora puoi programmarle"); render(); });
   if ($("#schedAll")) $("#schedAll").onclick = (e) => act(e.currentTarget, async () => { const r = await api("/notes/schedule", "POST", {}); toast(`${r.scheduled} Notes programmate`); render(); });
   $("#wPrev").onclick = () => { weekOffset--; render(); }; $("#wNext").onclick = () => { weekOffset++; render(); }; $("#wNow").onclick = () => { weekOffset = 0; render(); };
 

@@ -573,5 +573,8 @@
  "La tua ultima Note": "Tu última Note",
  "Tentativi di accesso falliti": "Intentos de acceso fallidos",
  "Cinque password errate di fila: l'accesso è rimasto chiuso per 15 minuti.": "Cinco contraseñas incorrectas seguidas: el acceso estuvo cerrado durante 15 minutos.",
- "Troppi tentativi: riprova tra # minuti": "Demasiados intentos: vuelve a probar en # minuto ||| Demasiados intentos: vuelve a probar en # minutos"
+ "Troppi tentativi: riprova tra # minuti": "Demasiados intentos: vuelve a probar en # minuto ||| Demasiados intentos: vuelve a probar en # minutos",
+ "Approva tutte": "Aprobar todas",
+ "Approvare così come sono tutte le bozze nate in chat?": "¿Aprobar tal cual todos los borradores nacidos en el chat?",
+ "Bozze approvate: ora puoi programmarle": "Borradores aprobados: ya puedes programarlos"
 }

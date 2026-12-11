@@ -573,5 +573,8 @@
  "La tua ultima Note": "आपका पिछला Note",
  "Tentativi di accesso falliti": "साइन-इन की नाकाम कोशिशें",
  "Cinque password errate di fila: l'accesso è rimasto chiuso per 15 minuti.": "लगातार पाँच गलत पासवर्ड: साइन-इन 15 मिनट के लिए बंद रहा।",
- "Troppi tentativi: riprova tra # minuti": "बहुत ज़्यादा कोशिशें: # मिनट बाद दोबारा आज़माएँ"
+ "Troppi tentativi: riprova tra # minuti": "बहुत ज़्यादा कोशिशें: # मिनट बाद दोबारा आज़माएँ",
+ "Approva tutte": "सभी स्वीकृत करें",
+ "Approvare così come sono tutte le bozze nate in chat?": "चैट से आए सभी ड्राफ्ट जैसे हैं वैसे ही स्वीकृत करें?",
+ "Bozze approvate: ora puoi programmarle": "ड्राफ्ट स्वीकृत हो गए: अब आप उन्हें शेड्यूल कर सकते हैं"
 }

@@ -573,5 +573,8 @@
  "La tua ultima Note": "Ta dernière Note",
  "Tentativi di accesso falliti": "Tentatives de connexion échouées",
  "Cinque password errate di fila: l'accesso è rimasto chiuso per 15 minuti.": "Cinq mots de passe erronés d'affilée : la connexion est restée fermée pendant 15 minutes.",
- "Troppi tentativi: riprova tra # minuti": "Trop de tentatives : réessaie dans # minute ||| Trop de tentatives : réessaie dans # minutes"
+ "Troppi tentativi: riprova tra # minuti": "Trop de tentatives : réessaie dans # minute ||| Trop de tentatives : réessaie dans # minutes",
+ "Approva tutte": "Tout approuver",
+ "Approvare così come sono tutte le bozze nate in chat?": "Approuver tels quels tous les brouillons nés dans le chat ?",
+ "Bozze approvate: ora puoi programmarle": "Brouillons approuvés : vous pouvez maintenant les programmer"
 }

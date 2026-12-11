@@ -573,5 +573,8 @@
  "La tua ultima Note": "Sua última Note",
  "Tentativi di accesso falliti": "Tentativas de acesso com falha",
  "Cinque password errate di fila: l'accesso è rimasto chiuso per 15 minuti.": "Cinco senhas erradas seguidas: o acesso ficou fechado por 15 minutos.",
- "Troppi tentativi: riprova tra # minuti": "Muitas tentativas: tente de novo em # minuto ||| Muitas tentativas: tente de novo em # minutos"
+ "Troppi tentativi: riprova tra # minuti": "Muitas tentativas: tente de novo em # minuto ||| Muitas tentativas: tente de novo em # minutos",
+ "Approva tutte": "Aprovar todas",
+ "Approvare così come sono tutte le bozze nate in chat?": "Aprovar como estão todos os rascunhos nascidos no chat?",
+ "Bozze approvate: ora puoi programmarle": "Rascunhos aprovados: agora você pode programá-los"
 }

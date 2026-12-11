@@ -573,5 +573,8 @@
  "La tua ultima Note": "Deine letzte Note",
  "Tentativi di accesso falliti": "Fehlgeschlagene Anmeldeversuche",
  "Cinque password errate di fila: l'accesso è rimasto chiuso per 15 minuti.": "Fünf falsche Passwörter in Folge: Die Anmeldung war 15 Minuten lang gesperrt.",
- "Troppi tentativi: riprova tra # minuti": "Zu viele Versuche: Versuch es in # Minute erneut ||| Zu viele Versuche: Versuch es in # Minuten erneut"
+ "Troppi tentativi: riprova tra # minuti": "Zu viele Versuche: Versuch es in # Minute erneut ||| Zu viele Versuche: Versuch es in # Minuten erneut",
+ "Approva tutte": "Alle freigeben",
+ "Approvare così come sono tutte le bozze nate in chat?": "Alle im Chat entstandenen Entwürfe unverändert freigeben?",
+ "Bozze approvate: ora puoi programmarle": "Entwürfe freigegeben: Du kannst sie jetzt planen"
 }
